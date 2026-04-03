@@ -1,0 +1,339 @@
+.contact-block-section {
+  position: relative;
+  width: 100%;
+  padding: 110px 20px 90px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, rgba(139, 163, 197, 0.08), transparent 35%),
+    linear-gradient(180deg, #02122f 0%, #041735 100%);
+}
+
+.contact-frame {
+  position: relative;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 58px 58px;
+}
+
+.contact-frame::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 34px;
+  right: 34px;
+  bottom: 0;
+  border: 1px solid rgba(139, 163, 197, 0.26);
+  pointer-events: none;
+}
+
+.contact-frame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: 420px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(139, 163, 197, 0.28), transparent 72%);
+  filter: blur(34px);
+  pointer-events: none;
+}
+
+.frame-corner {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  pointer-events: none;
+}
+
+.frame-corner-top-left {
+  top: 0;
+  left: 0;
+  border-top: 2px solid rgba(139, 163, 197, 0.48);
+  border-left: 2px solid rgba(139, 163, 197, 0.48);
+}
+
+.frame-corner-top-right {
+  top: 0;
+  right: 0;
+  border-top: 2px solid rgba(139, 163, 197, 0.48);
+  border-right: 2px solid rgba(139, 163, 197, 0.48);
+}
+
+.frame-corner-bottom-left {
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid rgba(139, 163, 197, 0.48);
+  border-left: 2px solid rgba(139, 163, 197, 0.48);
+}
+
+.frame-corner-bottom-right {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid rgba(139, 163, 197, 0.48);
+  border-right: 2px solid rgba(139, 163, 197, 0.48);
+}
+
+.contact-block-card {
+  position: relative;
+  border-radius: 40px;
+  padding: 42px 52px 46px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015)),
+    rgba(3, 18, 45, 0.82);
+  border: 1px solid rgba(139, 163, 197, 0.32);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.contact-block-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top center, rgba(139, 163, 197, 0.09), transparent 40%);
+  pointer-events: none;
+}
+
+.contact-block-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 52px;
+}
+
+.contact-block-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(139, 163, 197, 0.1);
+  border: 1px solid rgba(139, 163, 197, 0.25);
+  color: #d7e3f3;
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+
+.contact-block-arrow {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.contact-block-arrow-line {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 28px;
+  height: 2px;
+  background: #f0ecdd;
+  transform: rotate(-45deg);
+  transform-origin: right center;
+}
+
+.contact-block-arrow-head {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid #f0ecdd;
+  border-right: 2px solid #f0ecdd;
+}
+
+.contact-block-content {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+}
+
+.contact-block-content h2 {
+  margin: 0 0 18px;
+  color: #f0ecdd;
+  font-size: clamp(2.4rem, 5vw, 4.3rem);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.contact-block-content p {
+  max-width: 720px;
+  margin: 0 0 36px;
+  color: rgba(240, 236, 221, 0.76);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.contact-block-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.contact-action-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(139, 163, 197, 0.18);
+  outline: none;
+  font: inherit;
+  text-align: center;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 280px;
+  min-height: 72px;
+  padding: 0 28px;
+  border-radius: 999px;
+  cursor: pointer;
+
+  color: #f0ecdd;
+  background: rgba(7, 26, 61, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 30px rgba(0, 0, 0, 0.22);
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.contact-action-btn:hover {
+  background: linear-gradient(90deg, #495b7d, #8ba3c5);
+  color: #f0ecdd;
+  border-color: rgba(139, 163, 197, 0.45);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.28),
+    0 0 22px rgba(139, 163, 197, 0.16);
+  transform: translateY(-3px);
+}
+
+.contact-action-btn:focus-visible {
+  background: linear-gradient(90deg, #495b7d, #8ba3c5);
+  border-color: rgba(139, 163, 197, 0.5);
+  box-shadow:
+    0 0 0 3px rgba(139, 163, 197, 0.18),
+    0 18px 36px rgba(0, 0, 0, 0.28);
+}
+
+.contact-action-btn.secondary {
+  background: rgba(2, 18, 47, 0.92);
+}
+
+.contact-action-btn.secondary:hover,
+.contact-action-btn.secondary:focus-visible {
+  background: linear-gradient(90deg, #23354d, #495b7d);
+}
+
+.contact-block-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -110px;
+  transform: translateX(-50%);
+  width: 520px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 163, 197, 0.24), transparent 72%);
+  filter: blur(42px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 1024px) {
+  .contact-frame {
+    padding: 42px 34px;
+  }
+
+  .contact-block-card {
+    padding: 34px 30px 38px;
+    border-radius: 30px;
+  }
+
+  .contact-block-top {
+    margin-bottom: 34px;
+  }
+
+  .contact-block-content h2 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+  }
+
+  .contact-block-content p {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-block-section {
+    padding: 90px 16px 70px;
+  }
+
+  .contact-frame {
+    padding: 26px 18px;
+  }
+
+  .contact-frame::before {
+    left: 16px;
+    right: 16px;
+  }
+
+  .frame-corner {
+    width: 44px;
+    height: 44px;
+  }
+
+  .contact-block-card {
+    padding: 24px 18px 28px;
+    border-radius: 24px;
+  }
+
+  .contact-block-top {
+    margin-bottom: 28px;
+  }
+
+  .contact-block-content h2 {
+    margin-bottom: 14px;
+    line-height: 1.12;
+  }
+
+  .contact-block-content p {
+    margin-bottom: 26px;
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .contact-block-buttons {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .contact-action-btn {
+    width: 100%;
+    min-width: unset;
+    min-height: 64px;
+    padding: 0 20px;
+  }
+
+  .contact-block-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .contact-block-arrow-line {
+    width: 22px;
+  }
+
+  .contact-block-arrow-head {
+    width: 12px;
+    height: 12px;
+  }
+}

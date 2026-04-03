@@ -1,0 +1,303 @@
+/* =========================
+   SECTION BACKGROUND
+========================= */
+
+.sensors-chain-section {
+  position: relative;
+  width: 100%;
+  padding: 110px 0 80px;
+
+  background:
+    radial-gradient(circle at top center, rgba(139, 163, 197, 0.1), transparent 35%),
+    linear-gradient(180deg, #02122f 0%, #071a3d 50%, #02122f 100%);
+
+  overflow: hidden;
+}
+
+/* затемнение по краям (premium эффект) */
+.sensors-chain-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(2, 18, 47, 1) 0%,
+      rgba(2, 18, 47, 0.6) 10%,
+      rgba(2, 18, 47, 0.05) 50%,
+      rgba(2, 18, 47, 0.6) 90%,
+      rgba(2, 18, 47, 1) 100%
+    );
+
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.sensors-chain-header {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+
+  max-width: 1100px;
+  margin: 0 auto 50px;
+  padding: 0 20px;
+}
+
+.sensors-chain-tag {
+  display: inline-flex;
+  padding: 8px 16px;
+  margin-bottom: 16px;
+
+  border-radius: 999px;
+
+  background: rgba(139, 163, 197, 0.1);
+  border: 1px solid rgba(139, 163, 197, 0.3);
+
+  color: #8ba3c5;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  backdrop-filter: blur(10px);
+}
+
+.sensors-chain-header h2 {
+  color: #f0ecdd;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 12px;
+}
+
+.sensors-chain-header p {
+  color: rgba(240, 236, 221, 0.75);
+  line-height: 1.6;
+}
+
+/* =========================
+   VIEWPORT
+========================= */
+
+.sensors-chain-viewport {
+  --sensor-card-width: 360px;
+  --sensor-card-height: 430px;
+  --sensor-gap: 24px;
+
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+  overflow: hidden;
+
+  padding: 20px 0;
+}
+
+/* =========================
+   TRACK (АНИМАЦИЯ)
+========================= */
+
+.sensors-chain-track {
+  display: flex;
+  align-items: center;
+  gap: var(--sensor-gap);
+
+  width: max-content;
+  padding: 0 40px;
+
+  animation: scrollChain 25s linear infinite;
+}
+
+/* пауза при наведении */
+.sensors-chain-track:hover {
+  animation-play-state: paused;
+}
+
+/* бесконечное движение */
+@keyframes scrollChain {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* =========================
+   CARD WRAP + ЦЕПОЧКА
+========================= */
+
+.sensor-card-wrap {
+  position: relative;
+  flex: 0 0 var(--sensor-card-width);
+}
+
+/* линия между карточками */
+.sensor-card-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--sensor-gap) * -1);
+
+  width: var(--sensor-gap);
+  height: 2px;
+
+  transform: translateY(-50%);
+
+  background: linear-gradient(
+    90deg,
+    rgba(139, 163, 197, 0.1),
+    rgba(139, 163, 197, 0.8),
+    rgba(139, 163, 197, 0.1)
+  );
+
+  box-shadow: 0 0 10px rgba(139, 163, 197, 0.3);
+}
+
+/* =========================
+   CARD
+========================= */
+
+.sensor-card {
+  position: relative;
+
+  width: 100%;
+  height: var(--sensor-card-height);
+
+  border-radius: 28px;
+  overflow: hidden;
+
+  background-size: cover;
+  background-position: center;
+
+  border: 1px solid rgba(139, 163, 197, 0.2);
+
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  transition: all 0.4s ease;
+}
+
+/* hover эффект */
+.sensor-card:hover {
+  transform: translateY(-8px) scale(1.03);
+
+  border-color: rgba(139, 163, 197, 0.4);
+
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(139, 163, 197, 0.2);
+}
+
+/* =========================
+   OVERLAY
+========================= */
+
+.sensor-card-overlay {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(2, 18, 47, 0.1),
+      rgba(2, 18, 47, 0.4),
+      rgba(2, 18, 47, 0.95)
+    );
+
+  z-index: 1;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.sensor-card-content {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+
+  z-index: 2;
+}
+
+.sensor-card-mini {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+
+  border-radius: 999px;
+
+  background: rgba(139, 163, 197, 0.15);
+  border: 1px solid rgba(139, 163, 197, 0.2);
+
+  color: #dbe6f5;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sensor-card-content h3 {
+  margin: 0 0 8px;
+  color: #f0ecdd;
+  font-size: 1.4rem;
+}
+
+.sensor-card-content p {
+  margin: 0;
+  color: rgba(240, 236, 221, 0.8);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* =========================
+   GLOW
+========================= */
+
+.sensor-card-glow {
+  position: absolute;
+  bottom: -60px;
+  left: -40px;
+
+  width: 160px;
+  height: 160px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(circle, rgba(139, 163, 197, 0.3), transparent 70%);
+
+  filter: blur(25px);
+
+  z-index: 0;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1200px) {
+  .sensors-chain-viewport {
+    --sensor-card-width: 320px;
+    --sensor-card-height: 400px;
+    --sensor-gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sensors-chain-viewport {
+    --sensor-card-width: 280px;
+    --sensor-card-height: 380px;
+    --sensor-gap: 16px;
+  }
+
+  .sensor-card-content h3 {
+    font-size: 1.2rem;
+  }
+
+  .sensor-card-content p {
+    font-size: 0.9rem;
+  }
+}

@@ -1,0 +1,263 @@
+.consult-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 18, 47, 0.76);
+  backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.consult-modal {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  padding: 32px 32px 26px;
+  border-radius: 24px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(2, 18, 47, 0.96) 0%,
+    rgba(10, 30, 63, 0.96) 50%,
+    rgba(35, 53, 77, 0.96) 100%
+  );
+
+  border: 1px solid rgba(139, 163, 197, 0.22);
+
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(139, 163, 197, 0.08);
+
+  color: #f0ecdd;
+  overflow: hidden;
+
+  animation: modalFade 0.3s ease;
+}
+
+@keyframes modalFade {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.consult-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at top center,
+    rgba(139, 163, 197, 0.1),
+    transparent 42%
+  );
+  pointer-events: none;
+}
+
+.consult-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: rgba(240, 236, 221, 0.78);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.consult-title {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  line-height: 1.1;
+}
+
+.consult-subtitle {
+  margin: 0 0 28px;
+  color: rgba(240, 236, 221, 0.72);
+  line-height: 1.65;
+  max-width: 620px;
+  font-size: 0.9rem;
+}
+
+.consult-form {
+  position: relative;
+}
+
+.consult-input {
+  width: 100%;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(139, 163, 197, 0.22);
+  background: rgba(2, 18, 47, 0.56);
+  color: #f0ecdd;
+  outline: none;
+
+  transition: 0.25s ease;
+}
+
+.consult-input::placeholder {
+  color: rgba(240, 236, 221, 0.42);
+}
+
+.consult-input:focus {
+  border-color: #8ba3c5;
+  box-shadow: 0 0 0 3px rgba(139, 163, 197, 0.14);
+  background: rgba(2, 18, 47, 0.72);
+}
+
+.consult-input-full {
+  margin-bottom: 18px;
+}
+
+.consult-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.consult-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.consult-note {
+  margin: 0;
+  max-width: 420px;
+  color: rgba(240, 236, 221, 0.5);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* 🔥 КНОПКА */
+.consult-submit {
+  appearance: none;
+  border: 1px solid rgba(139, 163, 197, 0.22);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 240px;
+  min-height: 58px;
+  padding: 0 24px;
+
+  border-radius: 999px;
+  cursor: pointer;
+
+  background: rgba(7, 26, 61, 0.84);
+  color: #f0ecdd;
+  font-weight: 600;
+
+  transition: all 0.3s ease;
+}
+
+.consult-submit:hover {
+  background: linear-gradient(90deg, #495b7d, #8ba3c5);
+  border-color: rgba(139, 163, 197, 0.45);
+
+  box-shadow:
+    0 12px 28px rgba(139, 163, 197, 0.22),
+    0 0 20px rgba(139, 163, 197, 0.12);
+
+  transform: translateY(-2px);
+}
+
+/* ========================= */
+/* 🔥 SUCCESS STATE */
+/* ========================= */
+
+.consult-success {
+  text-align: center;
+  padding: 40px 20px;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(135deg, #495b7d, #8ba3c5);
+  color: #02122f;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 36px;
+  font-weight: bold;
+
+  box-shadow:
+    0 0 30px rgba(139, 163, 197, 0.4),
+    0 0 60px rgba(139, 163, 197, 0.2);
+
+  animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.consult-success h2 {
+  margin-bottom: 10px;
+}
+
+.consult-success p {
+  color: rgba(240, 236, 221, 0.7);
+  margin-bottom: 25px;
+}
+
+/* ========================= */
+
+@media (max-width: 768px) {
+  .consult-modal {
+    padding: 28px 18px 22px;
+    border-radius: 20px;
+  }
+
+  .consult-row {
+    grid-template-columns: 1fr;
+  }
+
+  .consult-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .consult-submit {
+    width: 100%;
+    min-width: unset;
+  }
+}

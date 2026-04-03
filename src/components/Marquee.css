@@ -1,0 +1,50 @@
+.marquee-section {
+  width: 100%;
+  overflow: hidden;
+
+  background: linear-gradient(90deg, #02122f, #041735, #02122f);
+
+  border-top: 1px solid rgba(139, 163, 197, 0.15);
+  border-bottom: 1px solid rgba(139, 163, 197, 0.15);
+
+  padding: 20px 0;
+}
+
+/* контейнер */
+.marquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* движущаяся линия */
+.marquee-track {
+  display: flex;
+  width: max-content;
+
+  animation: scrollText 20s linear infinite;
+}
+
+/* текст */
+.marquee-track span {
+  font-size: 1.1rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+
+  color: rgba(240, 236, 221, 0.85);
+
+  margin-right: 80px;
+
+  white-space: nowrap;
+
+  text-shadow: 0 0 10px rgba(139, 163, 197, 0.2);
+}
+
+/* бесконечный loop */
+@keyframes scrollText {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
