@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -120,11 +120,15 @@ export default function Services({ onOpenConsultation, onOpenRequest }) {
     sensors[4],
   ];
 
-  const filteredItems = useMemo(() => {
-    if (activeTab === "services") return services;
-    if (activeTab === "sensors") return sensors;
-    return allItems;
-  }, [activeTab, t]);
+  let filteredItems = allItems;
+
+  if (activeTab === "services") {
+    filteredItems = services;
+  }
+
+  if (activeTab === "sensors") {
+    filteredItems = sensors;
+  }
 
   return (
     <>
@@ -192,6 +196,7 @@ export default function Services({ onOpenConsultation, onOpenRequest }) {
         onOpenConsultation={onOpenConsultation}
         onOpenRequest={onOpenRequest}
       />
+
       <Footer />
     </>
   );

@@ -6,7 +6,6 @@ import ContactBlock from "../components/ContactBlock";
 import "./About.css";
 
 import member1 from "../components/images/img10.jpeg";
-import member2 from "../components/images/img11.jpeg";
 import member3 from "../components/images/img12.jpeg";
 import member4 from "../components/images/img13.jpeg";
 
