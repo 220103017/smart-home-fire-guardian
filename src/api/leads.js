@@ -1,11 +1,14 @@
 export async function submitLead(data) {
-  const response = await fetch("http://localhost:5002/api/leads", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+  const response = await fetch(
+    "https://smart-home-fire-guardian.onrender.com/api/leads",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  );
 
   const result = await response.json();
 

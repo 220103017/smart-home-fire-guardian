@@ -8,10 +8,29 @@ dotenv.config();
 
 const app = express();
 
+/* ===== ALLOWED ORIGINS ===== */
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://localhost:3002",
+  "https://smart-home-fire-guardian.netlify.app",
+];
+
 /* ===== MIDDLEWARE ===== */
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: function (origin, callback) {
+      // для Postman / серверных запросов / прямых запросов без origin
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -42,7 +61,7 @@ mongoose
     console.error("❌ MongoDB connection error:", error.message);
   });
 
-/* ===== GLOBAL ERROR HANDLER (на будущее) ===== */
+/* ===== GLOBAL ERROR HANDLER ===== */
 process.on("unhandledRejection", (err) => {
   console.error("Unhandled Rejection:", err);
 });
