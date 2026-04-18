@@ -107,7 +107,7 @@
   width: max-content;
   padding: 0 40px;
 
-  animation: scrollChain 25s linear infinite;
+  animation: scrollChain 15s linear infinite;
 }
 
 /* пауза при наведении */
