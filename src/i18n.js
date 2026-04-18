@@ -169,7 +169,7 @@ const resources = {
         desc2:
           "Разрабатывает аппаратную часть на Arduino, подключает датчики и исполнительные устройства, а также отвечает за frontend и визуальное представление проекта.",
 
-        role3: "UI Дизайнер",
+        role3: "UI/UX Дизайнер",
         desc3:
           "Отвечает за визуальный стиль интерфейса, структуру экранов и то, чтобы взаимодействие с системой было понятным, современным и эстетичным.",
 
@@ -177,7 +177,7 @@ const resources = {
         desc4:
           "Подготавливает документацию проекта, систематизирует материалы и помогает оформлять техническую и проектную часть в целостном виде.",
 
-        role5: "Системный аналитик",
+        role5: "Системный аналитик, QA инженер",
         desc5:
           "Занимается аналитикой проекта, помогает структурировать логику системы, оценивать риски и формировать сценарии работы Smart Home Fire Guardian.",
 
@@ -197,9 +197,9 @@ const resources = {
         email: "Email",
         location: "Локация",
         format: "Формат работы",
-        locationValue: "Astana / Remote",
+        locationValue: "Алматы / удаленно",
         formatValue:
-          "Консультация, проектирование, внедрение и сопровождение",
+          "Консультация, проектирование, внедрение и сопровождение, 5/2",
 
         ctaTag: "Smart Home",
         ctaTitle: "Безопасность начинается с правильного решения",
@@ -406,7 +406,7 @@ const resources = {
         desc2:
           "Develops the Arduino-based hardware part, connects sensors and actuators, and is also responsible for frontend and visual presentation.",
 
-        role3: "UI Designer",
+        role3: "UI/UX Designer",
         desc3:
           "Responsible for the visual style of the interface, screen structure and making interaction with the system modern and intuitive.",
 
@@ -414,7 +414,7 @@ const resources = {
         desc4:
           "Prepares project documentation, organizes materials and helps present the technical and project part in a coherent way.",
 
-        role5: "System Analyst",
+        role5: "System Analyst, QA engineer",
         desc5:
           "Works on project analytics, helps structure system logic, assess risks and define Smart Home Fire Guardian scenarios.",
 
@@ -434,9 +434,9 @@ const resources = {
         email: "Email",
         location: "Location",
         format: "Work Format",
-        locationValue: "Astana / Remote",
+        locationValue: "Almaty / Remote",
         formatValue:
-          "Consultation, design, implementation and support",
+          "Consultation, design, implementation and support, 5/2",
 
         ctaTag: "Smart Home",
         ctaTitle: "Safety starts with the right decision",
@@ -643,7 +643,7 @@ const resources = {
         desc2:
           "Arduino негізіндегі аппараттық бөлікті әзірлейді, датчиктер мен атқарушы құрылғыларды қосады, сондай-ақ frontend пен визуалды көрсетілімге жауап береді.",
 
-        role3: "UI Дизайнер",
+        role3: "UI/UX Дизайнер",
         desc3:
           "Интерфейстің визуалды стиліне, экрандар құрылымына және жүйемен өзара әрекеттесудің түсінікті әрі заманауи болуына жауап береді.",
 
@@ -651,7 +651,7 @@ const resources = {
         desc4:
           "Жобалық құжаттаманы дайындайды, материалдарды жүйелейді және техникалық әрі жобалық бөлікті біртұтас түрде рәсімдеуге көмектеседі.",
 
-        role5: "Жүйелік аналитик",
+        role5: "Жүйелік аналитик, QA инженер",
         desc5:
           "Жоба аналитикасымен айналысады, жүйе логикасын құрылымдауға, тәуекелдерді бағалауға және Smart Home Fire Guardian сценарийлерін қалыптастыруға көмектеседі.",
 
@@ -671,9 +671,9 @@ const resources = {
         email: "Email",
         location: "Орналасу",
         format: "Жұмыс форматы",
-        locationValue: "Astana / Remote",
+        locationValue: "Алматы ",
         formatValue:
-          "Кеңес беру, жобалау, енгізу және сүйемелдеу",
+          "Кеңес беру, жобалау, енгізу және сүйемелдеу, 5/2",
 
         ctaTag: "Smart Home",
         ctaTitle: "Қауіпсіздік дұрыс шешімнен басталады",
