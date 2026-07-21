@@ -1,0 +1,524 @@
+#include <DHT.h>
+#include <Servo.h>
+
+// ===================== ВАННАЯ =====================
+#define WATER_SENSOR 6
+#define RELAY_WATER 7
+
+// ===================== КУХНЯ =====================
+#define GAS_SENSOR 3
+#define RELAY_GAS 8
+#define RELAY_FAN 9
+#define DHT_KITCHEN_PIN 4
+#define KITCHEN_WINDOW_PIN 26
+
+// ===================== СПАЛЬНЯ =====================
+#define DHT_BEDROOM_PIN 5
+#define BEDROOM_WINDOW_PIN 10
+
+// ===================== ГОСТИНАЯ =====================
+#define FLAME_SENSOR 11
+#define BUZZER 12
+#define RELAY_PUMP 13
+
+// ===================== ТЕХКОМНАТА =====================
+#define POWER_BUTTON 22
+#define RELAY_POWER 2
+#define CURRENT_SENSOR A0
+#define LIGHT_LIVING 24
+#define LIGHT_BEDROOM 36
+
+// ===================== ДВЕРИ =====================
+#define DOOR1_PIN 28
+#define DOOR2_PIN 30
+#define DOOR3_PIN 32
+#define DOOR4_PIN 34
+#define DOOR5_PIN 38
+
+#define DHTTYPE DHT22
+DHT kitchenDHT(DHT_KITCHEN_PIN, DHTTYPE);
+DHT bedroomDHT(DHT_BEDROOM_PIN, DHTTYPE);
+
+Servo livingWindow;
+Servo bedroomWindow;
+Servo door1, door2, door3, door4, door5;
+
+// ===================== ПОРОГИ =====================
+float kitchenTempLimit = 30.0;
+float kitchenHumLimit = 60.0;
+float bedroomTempLimit = 30.0;
+float bedroomHumLimit = 70.0;
+
+// ===================== ДАТЧИКИ =====================
+const int WATER_TRIGGER = HIGH;
+const int GAS_TRIGGER   = HIGH;
+const int FIRE_TRIGGER  = LOW;
+
+// ===================== РЕЛЕ =====================
+const int WATER_VALVE_ON  = HIGH;
+const int WATER_VALVE_OFF = LOW;
+
+const int GAS_VALVE_ON  = LOW;
+const int GAS_VALVE_OFF = HIGH;
+
+const int FAN_ON  = HIGH;
+const int FAN_OFF = LOW;
+
+const int PUMP_ON  = HIGH;
+const int PUMP_OFF = LOW;
+
+const int BUZZER_ON  = LOW;
+const int BUZZER_OFF = HIGH;
+
+// ===================== SERVO =====================
+const int DOOR_CLOSED = 0;
+const int DOOR_OPEN   = 90;
+
+const int WINDOW_CLOSED = 90;
+const int WINDOW_OPEN   = 180;
+
+// ===================== СОСТОЯНИЯ =====================
+bool powerState = true;
+bool lastButtonState = HIGH;
+int currentThreshold = 650;
+
+bool door1Open = false;
+bool door2Open = false;
+bool door3Open = false;
+bool door4Open = false;
+bool door5Open = false;
+
+bool livingWindowOpen = false;
+bool bedroomWindowOpenState = false;
+
+bool pumpState = false;
+bool buzzerAlarmState = false;
+bool gasValveEnabled = true;
+bool waterValveEnabled = false;
+bool fanEnabled = false;
+
+int lastWaterState = -1;
+int lastGasState = -1;
+int lastFlameState = -1;
+
+unsigned long lastButtonTime = 0;
+const unsigned long debounceDelay = 250;
+
+unsigned long lastSendTime = 0;
+const unsigned long sendInterval = 600000UL;
+
+unsigned long lastOverloadAlert = 0;
+const unsigned long overloadCooldown = 10000UL;
+
+// ===================== JSON SEND =====================
+void sendRawJSON(const String &json) {
+  Serial.println(json);
+  Serial1.println(json);
+}
+
+void sendStatus(const String &deviceId, const String &status, const String &message) {
+  String payload = "{";
+  payload += "\"deviceId\":\"" + deviceId + "\",";
+  payload += "\"type\":\"status\",";
+  payload += "\"data\":{";
+  payload += "\"status\":\"" + status + "\",";
+  payload += "\"message\":\"" + message + "\"";
+  payload += "}}";
+  sendRawJSON(payload);
+}
+
+void sendAlert(const String &deviceId, const String &status, const String &message) {
+  String payload = "{";
+  payload += "\"deviceId\":\"" + deviceId + "\",";
+  payload += "\"type\":\"alert\",";
+  payload += "\"data\":{";
+  payload += "\"status\":\"" + status + "\",";
+  payload += "\"message\":\"" + message + "\"";
+  payload += "}}";
+  sendRawJSON(payload);
+}
+
+void sendNumberTelemetry(const String &deviceId, const String &fieldName, int value) {
+  String payload = "{";
+  payload += "\"deviceId\":\"" + deviceId + "\",";
+  payload += "\"type\":\"telemetry\",";
+  payload += "\"data\":{";
+  payload += "\"" + fieldName + "\":" + String(value);
+  payload += "}}";
+  sendRawJSON(payload);
+}
+
+void sendBoolTelemetry(const String &deviceId, const String &fieldName, bool value) {
+  String payload = "{";
+  payload += "\"deviceId\":\"" + deviceId + "\",";
+  payload += "\"type\":\"telemetry\",";
+  payload += "\"data\":{";
+  payload += "\"" + fieldName + "\":" + String(value ? 1 : 0);
+  payload += "}}";
+  sendRawJSON(payload);
+}
+
+void sendDHTTelemetry(const String &deviceId, float temp, float hum) {
+  String payload = "{";
+  payload += "\"deviceId\":\"" + deviceId + "\",";
+  payload += "\"type\":\"telemetry\",";
+  payload += "\"data\":{";
+
+  if (!isnan(temp)) payload += "\"temperature\":" + String(temp, 1) + ",";
+  else payload += "\"temperature\":null,";
+
+  if (!isnan(hum)) payload += "\"humidity\":" + String(hum, 1);
+  else payload += "\"humidity\":null";
+
+  payload += "}}";
+  sendRawJSON(payload);
+}
+
+void sendAllTelemetry(float kitchenT, float kitchenH, float bedroomT, float bedroomH,
+                      int water, int gas, int flame, int currentValue) {
+  sendDHTTelemetry("kitchen_dht22", kitchenT, kitchenH);
+  sendDHTTelemetry("bedroom_dht22", bedroomT, bedroomH);
+
+  sendNumberTelemetry("bathroom_water_leak_sensor", "water", water);
+  sendNumberTelemetry("kitchen_mq2_gas", "gas", gas);
+  sendNumberTelemetry("living_flame_sensor", "flame", flame);
+  sendNumberTelemetry("tech_acs712", "current", currentValue);
+
+  sendBoolTelemetry("tech_power_relay", "power", powerState);
+  sendBoolTelemetry("kitchen_fan", "fan", fanEnabled);
+  sendBoolTelemetry("kitchen_gas_valve", "gasValve", gasValveEnabled);
+  sendBoolTelemetry("bathroom_water_valve", "waterValve", waterValveEnabled);
+  sendBoolTelemetry("living_pump", "pump", pumpState);
+  sendBoolTelemetry("living_buzzer", "buzzer", buzzerAlarmState);
+}
+
+// ===================== ACTUATORS =====================
+void setDoor1(bool open) {
+  if (door1Open == open) return;
+  door1Open = open;
+  door1.write(open ? DOOR_OPEN : DOOR_CLOSED);
+  sendStatus("living_door_1_servo", open ? "OPEN" : "CLOSE", open ? "Door 1 opened" : "Door 1 closed");
+}
+
+void setDoor2(bool open) {
+  if (door2Open == open) return;
+  door2Open = open;
+  door2.write(open ? DOOR_OPEN : DOOR_CLOSED);
+  sendStatus("living_door_2_servo", open ? "OPEN" : "CLOSE", open ? "Door 2 opened" : "Door 2 closed");
+}
+
+void setDoor3(bool open) {
+  if (door3Open == open) return;
+  door3Open = open;
+  door3.write(open ? DOOR_OPEN : DOOR_CLOSED);
+  sendStatus("living_door_3_servo", open ? "OPEN" : "CLOSE", open ? "Door 3 opened" : "Door 3 closed");
+}
+
+void setDoor4(bool open) {
+  if (door4Open == open) return;
+  door4Open = open;
+  door4.write(open ? DOOR_OPEN : DOOR_CLOSED);
+  sendStatus("living_door_4_servo", open ? "OPEN" : "CLOSE", open ? "Door 4 opened" : "Door 4 closed");
+}
+
+void setDoor5(bool open) {
+  if (door5Open == open) return;
+  door5Open = open;
+  door5.write(open ? DOOR_OPEN : DOOR_CLOSED);
+  sendStatus("living_door_5_servo", open ? "OPEN" : "CLOSE", open ? "Door 5 opened" : "Door 5 closed");
+}
+
+void setAllDoors(bool open) {
+  setDoor1(open);
+  setDoor2(open);
+  setDoor3(open);
+  setDoor4(open);
+  setDoor5(open);
+}
+
+void setLivingWindow(bool open) {
+  if (livingWindowOpen == open) return;
+  livingWindowOpen = open;
+  livingWindow.write(open ? WINDOW_OPEN : WINDOW_CLOSED);
+  sendStatus("living_window_servo", open ? "OPEN" : "CLOSE", open ? "Living window opened" : "Living window closed");
+}
+
+void setBedroomWindow(bool open) {
+  if (bedroomWindowOpenState == open) return;
+  bedroomWindowOpenState = open;
+  bedroomWindow.write(open ? WINDOW_OPEN : WINDOW_CLOSED);
+  sendStatus("bedroom_window_servo", open ? "OPEN" : "CLOSE", open ? "Bedroom window opened" : "Bedroom window closed");
+}
+
+void setWaterValve(bool on) {
+  if (waterValveEnabled == on) return;
+  waterValveEnabled = on;
+  digitalWrite(RELAY_WATER, on ? WATER_VALVE_ON : WATER_VALVE_OFF);
+  sendStatus("bathroom_water_valve", on ? "VALVE_ON" : "VALVE_OFF",
+             on ? "Water valve activated" : "Water valve deactivated");
+}
+
+void setGasValve(bool on) {
+  if (gasValveEnabled == on) return;
+  gasValveEnabled = on;
+  digitalWrite(RELAY_GAS, on ? GAS_VALVE_ON : GAS_VALVE_OFF);
+  sendStatus("kitchen_gas_valve", on ? "VALVE_ON" : "VALVE_OFF",
+             on ? "Gas valve active" : "Gas valve shut off");
+}
+
+void setFan(bool on) {
+  if (fanEnabled == on) return;
+  fanEnabled = on;
+  digitalWrite(RELAY_FAN, on ? FAN_ON : FAN_OFF);
+  sendStatus("kitchen_fan", on ? "FAN_ON" : "FAN_OFF",
+             on ? "Kitchen fan enabled" : "Kitchen fan disabled");
+}
+
+void setPump(bool on) {
+  if (pumpState == on) return;
+  pumpState = on;
+  digitalWrite(RELAY_PUMP, on ? PUMP_ON : PUMP_OFF);
+  sendStatus("living_pump", on ? "PUMP_ON" : "PUMP_OFF",
+             on ? "Water pump enabled" : "Water pump disabled");
+}
+
+void setPowerRelay(bool on, const String &message) {
+  if (powerState == on) return;
+  powerState = on;
+
+  digitalWrite(RELAY_POWER, on ? LOW : HIGH);
+  digitalWrite(LIGHT_LIVING, on ? HIGH : LOW);
+  digitalWrite(LIGHT_BEDROOM, on ? HIGH : LOW);
+
+  sendStatus("tech_power_relay", on ? "POWER_ON" : "POWER_OFF", message);
+}
+
+void buzzerAlarmLoop() {
+  static unsigned long lastBuzzTime = 0;
+  static bool buzzerOn = false;
+
+  if (millis() - lastBuzzTime >= 200) {
+    lastBuzzTime = millis();
+    buzzerOn = !buzzerOn;
+    digitalWrite(BUZZER, buzzerOn ? BUZZER_ON : BUZZER_OFF);
+  }
+}
+
+// ===================== COMMANDS FROM ESP32 =====================
+void processIncomingCommand(String cmd) {
+  cmd.trim();
+  if (cmd.length() == 0) return;
+
+  Serial.print("CMD from ESP32: ");
+  Serial.println(cmd);
+
+  if (cmd == "POWER_ON") setPowerRelay(true, "Power enabled from ESP32");
+  else if (cmd == "POWER_OFF") setPowerRelay(false, "Power disabled from ESP32");
+  else if (cmd == "OPEN_DOORS") setAllDoors(true);
+  else if (cmd == "CLOSE_DOORS") setAllDoors(false);
+  else if (cmd == "OPEN_WINDOWS") {
+    setLivingWindow(true);
+    setBedroomWindow(true);
+  }
+  else if (cmd == "CLOSE_WINDOWS") {
+    setLivingWindow(false);
+    setBedroomWindow(false);
+  }
+  else if (cmd == "FAN_ON") setFan(true);
+  else if (cmd == "FAN_OFF") setFan(false);
+  else if (cmd == "PUMP_ON") setPump(true);
+  else if (cmd == "PUMP_OFF") setPump(false);
+  else if (cmd == "GAS_ON") setGasValve(true);
+  else if (cmd == "GAS_OFF") setGasValve(false);
+  else if (cmd == "WATER_ON") setWaterValve(true);
+  else if (cmd == "WATER_OFF") setWaterValve(false);
+}
+
+// ===================== SETUP =====================
+void setup() {
+  Serial.begin(115200);
+  Serial1.begin(115200);
+
+  pinMode(WATER_SENSOR, INPUT);
+  pinMode(GAS_SENSOR, INPUT);
+  pinMode(FLAME_SENSOR, INPUT);
+
+  pinMode(RELAY_WATER, OUTPUT);
+  pinMode(RELAY_GAS, OUTPUT);
+  pinMode(RELAY_FAN, OUTPUT);
+  pinMode(RELAY_PUMP, OUTPUT);
+  pinMode(RELAY_POWER, OUTPUT);
+
+  pinMode(BUZZER, OUTPUT);
+  pinMode(POWER_BUTTON, INPUT_PULLUP);
+
+  pinMode(LIGHT_LIVING, OUTPUT);
+  pinMode(LIGHT_BEDROOM, OUTPUT);
+
+  kitchenDHT.begin();
+  bedroomDHT.begin();
+
+  livingWindow.attach(KITCHEN_WINDOW_PIN);
+  bedroomWindow.attach(BEDROOM_WINDOW_PIN);
+
+  door1.attach(DOOR1_PIN);
+  door2.attach(DOOR2_PIN);
+  door3.attach(DOOR3_PIN);
+  door4.attach(DOOR4_PIN);
+  door5.attach(DOOR5_PIN);
+
+  digitalWrite(RELAY_WATER, WATER_VALVE_OFF);
+  digitalWrite(RELAY_GAS, GAS_VALVE_ON);
+  digitalWrite(RELAY_FAN, FAN_OFF);
+  digitalWrite(RELAY_PUMP, PUMP_OFF);
+  digitalWrite(RELAY_POWER, LOW);
+  digitalWrite(BUZZER, BUZZER_OFF);
+
+  digitalWrite(LIGHT_LIVING, HIGH);
+  digitalWrite(LIGHT_BEDROOM, HIGH);
+
+  door1.write(DOOR_CLOSED);
+  door2.write(DOOR_CLOSED);
+  door3.write(DOOR_CLOSED);
+  door4.write(DOOR_CLOSED);
+  door5.write(DOOR_CLOSED);
+
+  livingWindow.write(WINDOW_CLOSED);
+  bedroomWindow.write(WINDOW_CLOSED);
+
+  delay(1500);
+
+  int water = digitalRead(WATER_SENSOR);
+  int gas = digitalRead(GAS_SENSOR);
+  int flame = digitalRead(FLAME_SENSOR);
+
+  float kitchenT = kitchenDHT.readTemperature();
+  float kitchenH = kitchenDHT.readHumidity();
+  float bedroomT = bedroomDHT.readTemperature();
+  float bedroomH = bedroomDHT.readHumidity();
+
+  int currentValue = analogRead(CURRENT_SENSOR);
+
+  sendStatus("esp32", "MEGA_CONNECTED", "Mega controller started and connected");
+  sendAllTelemetry(kitchenT, kitchenH, bedroomT, bedroomH, water, gas, flame, currentValue);
+
+  lastWaterState = water;
+  lastGasState = gas;
+  lastFlameState = flame;
+  lastSendTime = millis();
+}
+
+// ===================== LOOP =====================
+void loop() {
+  while (Serial1.available()) {
+    String cmd = Serial1.readStringUntil('\n');
+    processIncomingCommand(cmd);
+  }
+
+  int buttonState = digitalRead(POWER_BUTTON);
+  if (buttonState == LOW && lastButtonState == HIGH && millis() - lastButtonTime > debounceDelay) {
+    setPowerRelay(!powerState, powerState ? "Power disabled from local button" : "Power enabled from local button");
+    lastButtonTime = millis();
+  }
+  lastButtonState = buttonState;
+
+  int currentValue = analogRead(CURRENT_SENSOR);
+  if (currentValue > currentThreshold && powerState) {
+    if (millis() - lastOverloadAlert > overloadCooldown) {
+      sendAlert("tech_acs712", "OVERLOAD", "Current overload detected");
+      lastOverloadAlert = millis();
+    }
+    setPowerRelay(false, "Power turned off due to overload");
+  }
+
+  int water = digitalRead(WATER_SENSOR);
+  int gas = digitalRead(GAS_SENSOR);
+  int flame = digitalRead(FLAME_SENSOR);
+
+  float kitchenT = kitchenDHT.readTemperature();
+  float kitchenH = kitchenDHT.readHumidity();
+  float bedroomT = bedroomDHT.readTemperature();
+  float bedroomH = bedroomDHT.readHumidity();
+
+  if (water == WATER_TRIGGER) {
+    if (lastWaterState != water) sendAlert("bathroom_water_leak_sensor", "WATER_LEAK", "Water leak detected");
+    setWaterValve(true);
+  } else {
+    if (lastWaterState != water) sendStatus("bathroom_water_leak_sensor", "WATER_OK", "No water leak");
+    setWaterValve(false);
+  }
+  lastWaterState = water;
+
+  if (gas == GAS_TRIGGER) {
+    if (lastGasState != gas) sendAlert("kitchen_mq2_gas", "GAS_LEAK", "Gas leak detected");
+    setGasValve(false);
+    setLivingWindow(true);
+    setFan(true);
+  } else {
+    if (lastGasState != gas) sendStatus("kitchen_mq2_gas", "GAS_OK", "No gas leak");
+    if (flame != FIRE_TRIGGER) setGasValve(true);
+  }
+  lastGasState = gas;
+
+  bool kitchenNeedsFan = false;
+  if (!isnan(kitchenT) && !isnan(kitchenH)) {
+    kitchenNeedsFan = kitchenT > kitchenTempLimit || kitchenH > kitchenHumLimit;
+  }
+
+  if (gas == GAS_TRIGGER || kitchenNeedsFan) setFan(true);
+  else setFan(false);
+
+  if (!isnan(bedroomT) && !isnan(bedroomH)) {
+    if (bedroomT > bedroomTempLimit || bedroomH > bedroomHumLimit) setBedroomWindow(true);
+    else if (flame != FIRE_TRIGGER) setBedroomWindow(false);
+  }
+
+  if (flame == FIRE_TRIGGER) {
+    if (lastFlameState != flame) {
+      sendAlert("living_flame_sensor", "FIRE_DETECTED", "Fire detected in living room");
+      sendStatus("living_buzzer", "BUZZER_ALARM", "Alarm buzzer activated");
+      buzzerAlarmState = true;
+    }
+
+    setPump(true);
+    setAllDoors(true);
+    setLivingWindow(true);
+    setBedroomWindow(true);
+    setGasValve(false);
+
+    buzzerAlarmLoop();
+  } else {
+    if (lastFlameState != flame) {
+      sendStatus("living_flame_sensor", "FIRE_CLEAR", "No fire detected");
+      sendStatus("living_buzzer", "BUZZER_OFF", "Alarm buzzer disabled");
+      buzzerAlarmState = false;
+    }
+
+    setPump(false);
+    setAllDoors(false);
+
+    if (gas != GAS_TRIGGER) {
+      setLivingWindow(false);
+      setGasValve(true);
+    }
+
+    if (!isnan(bedroomT) && !isnan(bedroomH)) {
+      if (!(bedroomT > bedroomTempLimit || bedroomH > bedroomHumLimit)) {
+        setBedroomWindow(false);
+      }
+    } else {
+      setBedroomWindow(false);
+    }
+
+    digitalWrite(BUZZER, BUZZER_OFF);
+  }
+  lastFlameState = flame;
+
+  if (millis() - lastSendTime >= sendInterval) {
+    lastSendTime = millis();
+    sendAllTelemetry(kitchenT, kitchenH, bedroomT, bedroomH, water, gas, flame, currentValue);
+  }
+
+  delay(50);
+}
+
